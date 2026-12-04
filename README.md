@@ -1,5 +1,7 @@
 # StringParity
 
+[![CI](https://github.com/emmanuelkehinde/StringParity/actions/workflows/ci.yml/badge.svg)](https://github.com/emmanuelkehinde/StringParity/actions/workflows/ci.yml)
+
 StringParity checks that an Android app and an iOS app ship the same strings. It reads Android `strings.xml` files and an iOS String Catalog (`.xcstrings`), then reports:
 
 - keys that exist on one platform but not the other

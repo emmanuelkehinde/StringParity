@@ -209,6 +209,39 @@ Some cases are not handled yet:
 
 Run the tests with `./gradlew test`.
 
+## Use it in CI
+
+The repository is also a GitHub Action. It sets up Java 17, downloads the StringParity zip from the release you pick, runs it, and fails the job when it finds a problem.
+
+```yaml
+name: Strings
+on: [pull_request]
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: emmanuelkehinde/StringParity@v0.1.0
+        with:
+          android: app/src/main/res
+          ios: ios/Localizable.xcstrings
+```
+
+The inputs are:
+
+| Input | Default | Meaning |
+| --- | --- | --- |
+| `android` | none | Path to the Android `res` directory or one `strings.xml`. |
+| `ios` | none | Path to the `.xcstrings` file. |
+| `mapping` | none | YAML file for keys named differently on each platform. Needs both `android` and `ios`. |
+| `format` | `text` | `text` or `json`. `json` needs both `android` and `ios`. |
+| `version` | `latest` | Release tag of StringParity to run, such as `v0.1.0`. |
+
+Give `android`, `ios` or both. Paths are relative to the workspace, so check out the repository first. The action needs a Linux or macOS runner. It downloads `stringparity-<version>.zip` from the GitHub release, and the first release with that file is 0.1.0. If the release or the file does not exist, the step fails with a message that says so. Pin `version` to a tag so a new release does not change your CI.
+
+The release workflow in `.github/workflows/release.yml` builds that zip with `./gradlew installDist` when a `v*` tag is pushed and attaches it to the release.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

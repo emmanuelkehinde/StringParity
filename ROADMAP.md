@@ -9,7 +9,7 @@
 - [x] Map keys that are named differently on each platform with a YAML file.
 - [x] JSON output with `--format json`, alongside the text report and the non-zero exit code.
 - [x] GitHub Actions workflow that builds and tests every pull request.
-- [ ] A composite GitHub Action so other projects can run StringParity in CI.
+- [x] A composite GitHub Action so other projects can run StringParity in CI.
 
 ## Later
 

@@ -1,0 +1,75 @@
+name: StringParity
+description: Check that an Android app and an iOS app ship the same strings.
+author: emmanuelkehinde
+
+inputs:
+  android:
+    description: Path to the Android res directory, or to one strings.xml file.
+    required: false
+    default: ""
+  ios:
+    description: Path to the iOS String Catalog (.xcstrings file).
+    required: false
+    default: ""
+  mapping:
+    description: Optional YAML file that maps Android keys to iOS keys. Needs both android and ios.
+    required: false
+    default: ""
+  format:
+    description: Report format, text or json. json needs both android and ios.
+    required: false
+    default: text
+  version:
+    description: Release tag of StringParity to run, such as v0.1.0, or latest.
+    required: false
+    default: latest
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Java 17
+      uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: 17
+
+    - name: Download StringParity
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        VERSION: ${{ inputs.version }}
+        DEST: ${{ runner.temp }}/stringparity-dist
+      run: |
+        repo=emmanuelkehinde/StringParity
+        rm -rf "$DEST"
+        mkdir -p "$DEST"
+        args=(release download)
+        if [ -n "$VERSION" ] && [ "$VERSION" != latest ]; then
+          args+=("$VERSION")
+        fi
+        args+=(--repo "$repo" --pattern 'stringparity-*.zip' --dir "$DEST")
+        if ! gh "${args[@]}"; then
+          echo "::error title=StringParity download failed::Could not download the StringParity zip for version '${VERSION:-latest}' from $repo. The action needs a release with a stringparity-*.zip asset, and the first one is 0.1.0. Check the version input and that the release exists."
+          exit 1
+        fi
+        unzip -q "$DEST"/stringparity-*.zip -d "$DEST"
+
+    - name: Run StringParity
+      shell: bash
+      env:
+        ANDROID: ${{ inputs.android }}
+        IOS: ${{ inputs.ios }}
+        MAPPING: ${{ inputs.mapping }}
+        FORMAT: ${{ inputs.format }}
+        DEST: ${{ runner.temp }}/stringparity-dist
+      run: |
+        if [ -z "$ANDROID" ] && [ -z "$IOS" ]; then
+          echo "::error title=StringParity::Set the android input, the ios input or both."
+          exit 1
+        fi
+        args=()
+        if [ -n "$ANDROID" ]; then args+=(--android "$ANDROID"); fi
+        if [ -n "$IOS" ]; then args+=(--ios "$IOS"); fi
+        if [ -n "$MAPPING" ]; then args+=(--mapping "$MAPPING"); fi
+        if [ -n "$FORMAT" ]; then args+=(--format "$FORMAT"); fi
+        "$DEST/stringparity/bin/stringparity" "${args[@]}"
